@@ -9,7 +9,7 @@
       </p>
       <v-btn
         color="primary"
-        :to="{ name: 'home' }"
+        :to="{ name: 'login' }"
       >
         Go home
       </v-btn>
