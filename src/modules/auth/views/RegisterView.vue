@@ -1,43 +1,111 @@
 <template>
   <div>
-    <p class="auth-overline mb-2">Start something good</p>
     <h1 class="auth-title mb-2">Create your account</h1>
-    <p class="text-body-2 text-on-surface-muted mb-8">One account, two roles. Join a community built on trust.</p>
-
-    <v-alert v-if="errorMessage" type="error" variant="tonal" density="compact" class="mb-6" closable @click:close="errorMessage = ''">
-      {{ errorMessage }}
-    </v-alert>
 
     <v-form ref="form" @submit.prevent="submit">
       <RoleSelector v-model="account.role" class="mb-6" />
 
       <v-row dense>
         <v-col cols="12" sm="6">
-          <label for="first_name" class="auth-label">First name</label>
-          <v-text-field id="first_name" v-model.trim="account.first_name" v-bind="fieldProps" placeholder="First name"
-            autocomplete="given-name" :rules="[rules.required]" :error-messages="fieldError('first_name')" @update:model-value="clearError('first_name')" />
+          <label for="firstName" class="auth-label">
+            First name
+          </label>
+          <v-text-field
+            id="firstName"
+            v-model.trim="account.firstName"
+            variant="outlined"
+            density="comfortable"
+            color="primary"
+            class="mt-2 mb-2"
+            placeholder="First name"
+            autocomplete="given-name"
+            :rules="[rules.required]"
+          />
         </v-col>
+
         <v-col cols="12" sm="6">
-          <label for="last_name" class="auth-label">Last name</label>
-          <v-text-field id="last_name" v-model.trim="account.last_name" v-bind="fieldProps" placeholder="Last name"
-            autocomplete="family-name" :rules="[rules.required]" :error-messages="fieldError('last_name')" @update:model-value="clearError('last_name')" />
+          <label for="lastName" class="auth-label">
+            Last name
+          </label>
+          <v-text-field
+            id="lastName"
+            v-model.trim="account.lastName"
+            variant="outlined"
+            density="comfortable"
+            color="primary"
+            class="mt-2 mb-2"
+            placeholder="Last name"
+            autocomplete="family-name"
+            :rules="[rules.required]"
+          />
         </v-col>
       </v-row>
 
-      <label for="id_number" class="auth-label">ID number</label>
-      <v-text-field id="id_number" v-model.trim="account.id_number" v-bind="fieldProps" placeholder="Enter your Kenyan national ID number"
-        inputmode="numeric" :rules="[rules.required, rules.idNumber]" :error-messages="fieldError('id_number')" @update:model-value="clearError('id_number')" />
+      <v-row dense>
+        <v-col cols="12" sm="6">
+          <label for="idNumber" class="auth-label">ID number</label>
+          <v-text-field
+            id="idNumber"
+            v-model.trim="account.idNumber"
+            variant="outlined"
+            density="comfortable"
+            color="primary"
+            class="mt-2 mb-2"
+            placeholder="National ID number"
+            inputmode="numeric"
+            :rules="[rules.required, rules.idNumber]"
+          />
+        </v-col>
+
+        <v-col cols="12" sm="6">
+          <label for="phoneNumber" class="auth-label">Phone number</label>
+          <v-text-field
+            id="phoneNumber"
+            v-model.trim="account.phoneNumber"
+            variant="outlined"
+            density="comfortable"
+            color="primary"
+            class="mt-2 mb-2"
+            type="tel"
+            placeholder="+254712345678"
+            autocomplete="tel"
+            inputmode="tel"
+            :rules="[rules.required, rules.phone]"
+          />
+        </v-col>
+      </v-row>
 
       <label for="email" class="auth-label">Email</label>
-      <v-text-field id="email" v-model.trim="account.email" v-bind="fieldProps" type="email" placeholder="you@example.com"
-        autocomplete="email" :rules="[rules.required, rules.email]" :error-messages="fieldError('email')" @update:model-value="clearError('email')" />
+      <v-text-field
+        id="email"
+        v-model.trim="account.email"
+        variant="outlined"
+        density="comfortable"
+        color="primary"
+        class="mt-2 mb-2"
+        type="email"
+        placeholder="you@example.com"
+        autocomplete="email"
+        :rules="[rules.required, rules.email]"
+      />
 
       <v-row dense>
         <v-col cols="12" sm="6">
-          <label for="password" class="auth-label">Password</label>
-          <v-text-field id="password" v-model="account.password" v-bind="fieldProps" :type="showPassword ? 'text' : 'password'"
-            placeholder="Create password" autocomplete="new-password" :rules="[rules.required, rules.password]"
-            :error-messages="fieldError('password')" @update:model-value="clearError('password')">
+          <label for="password" class="auth-label">
+            Password
+          </label>
+          <v-text-field
+            id="password"
+            v-model="account.password"
+            variant="outlined"
+            density="comfortable"
+            color="primary"
+            class="mt-2 mb-2"
+            :type="showPassword ? 'text' : 'password'"
+            placeholder="Create password"
+            autocomplete="new-password"
+            :rules="[rules.required, rules.password]"
+          >
             <template #append-inner>
               <button type="button" class="auth-inline-btn" @click="showPassword = !showPassword">
                 {{ showPassword ? 'Hide' : 'Show' }}
@@ -46,10 +114,19 @@
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="6">
-          <label for="password_confirmation" class="auth-label">Confirm password</label>
-          <v-text-field id="password_confirmation" v-model="account.password_confirmation" v-bind="fieldProps"
-            :type="showPassword ? 'text' : 'password'" placeholder="Repeat password" autocomplete="new-password"
-            :rules="[rules.required, rules.matches]" />
+          <label for="passwordConfirmation" class="auth-label">Confirm password</label>
+          <v-text-field
+            id="passwordConfirmation"
+            v-model="account.passwordConfirmation"
+            variant="outlined"
+            density="comfortable"
+            color="primary"
+            class="mt-2 mb-2"
+            :type="showPassword ? 'text' : 'password'"
+            placeholder="Repeat password"
+            autocomplete="new-password"
+            :rules="[rules.required, rules.matches]"
+          />
         </v-col>
       </v-row>
 
@@ -75,31 +152,27 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { toast } from 'vue3-toastify'
-import { useAuthStore, errorMessage as apiErrorMessage, fieldErrors } from '@/stores/auth'
+import { reactive, ref, computed } from 'vue'
+import { useRoute} from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import RoleSelector from '../components/RoleSelector.vue'
 import GoogleAuthButton from '../components/GoogleAuthButton.vue'
 
 const auth = useAuthStore()
-const router = useRouter()
 const route = useRoute()
 
 const form = ref(null)
-const loading = ref(false)
 const showPassword = ref(false)
-const errorMessage = ref('')
-const serverErrors = ref({})
 
 const account = reactive({
-  role: route.query.role === 'lender' ? 'lender' : 'borrower',
-  first_name: '',
-  last_name: '',
-  id_number: '',
+  role:'borrower',
+  firstName: '',
+  lastName: '',
+  idNumber: '',
+  phoneNumber: '',
   email: '',
   password: '',
-  password_confirmation: '',
+  passwordConfirmation: '',
   terms: false,
 })
 
@@ -107,6 +180,7 @@ const rules = {
   required: (v) => !!v || 'This field is required',
   email: (v) => /^\S+@\S+\.\S+$/.test(v) || 'Enter a valid email address',
   idNumber: (v) => /^\d{7,8}$/.test(v) || 'Enter a valid Kenyan ID number',
+  phone: (v) => /^\+[1-9]\d{7,11}$/.test(v) || 'Use the international format, e.g. +254712345678',
   password: (v) =>
     (v.length >= 8 && /\d/.test(v) && /[^A-Za-z0-9]/.test(v)) ||
     'Use at least 8 characters, including a number and a symbol',
@@ -114,29 +188,14 @@ const rules = {
   terms: (v) => v || 'You need to accept the terms to continue',
 }
 
-const fieldError = (field) => serverErrors.value[field] || []
-const clearError = (field) => delete serverErrors.value[field]
 
-async function submit() {
-  errorMessage.value = ''
-  serverErrors.value = {}
+const loading = computed(() => auth.loading)
+
+const submit = async () => {
   const { valid } = await form.value.validate()
-  if (!valid) return
-
-  loading.value = true
-  try {
-    const { user } = await auth.register(account)
-    toast.success('Your LendMe account is ready')
-    router.replace(auth.homeFor(user))
-  } catch (error) {
-    serverErrors.value = fieldErrors(error)
-    if (!Object.keys(serverErrors.value).length) errorMessage.value = apiErrorMessage(error)
-  } finally {
-    loading.value = false
-  }
+  if (!valid) return;
+  await auth.register(account)
 }
-
-const fieldProps = { variant: 'outlined', density: 'comfortable', color: 'primary', class: 'mt-2 mb-2' }
 </script>
 
 <style scoped>

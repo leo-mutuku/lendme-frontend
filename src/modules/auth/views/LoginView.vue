@@ -46,7 +46,7 @@
         color="primary" 
         hide-details 
         />
-        <router-link :to="{ name: 'auth.forgot-password' }" 
+        <router-link :to="{ name: 'forgot-password' }" 
         class="auth-link">
         Forgot password?
       </router-link>
@@ -71,7 +71,7 @@
 
     <p class="text-body-2 text-on-surface-muted mt-6">
       New to LendMe?
-      <router-link :to="{ name: 'auth.register' }"
+      <router-link :to="{ name: 'register' }"
        class="auth-link">Create an account
       </router-link>
     </p>
