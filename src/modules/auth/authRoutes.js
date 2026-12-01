@@ -18,13 +18,13 @@ export default [
       },
       {
         path: 'register',
-        name: 'auth.register',
+        name: 'register',
         component: RegisterView,
         meta: { title: 'Create your account' },
       },
       {
         path: 'forgot-password',
-        name: 'auth.forgot-password',
+        name: 'forgot-password',
         component: ForgotPasswordView,
         meta: { title: 'Reset your password' },
       },

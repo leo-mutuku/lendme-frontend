@@ -36,10 +36,31 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function register(account) {
-    const { data } = await client.post(endpoints.register, account)
-    setSession(data.token, data.user)
-    return data
+    loading.value = true
+    try {
+      // Send only the fields the backend's RegisterRequest accepts.
+      // passwordConfirmation and terms are checked by the form and stay on the frontend.
+      const payload = {
+        firstName: account.firstName,
+        lastName: account.lastName,
+        idNumber: account.idNumber,
+        phoneNumber: account.phoneNumber,
+        email: account.email,
+        password: account.password,
+      }
+      // The backend replies with { message } only. The user must verify their
+      // email before they get tokens, so no session is set here.
+      const { data } = await client.post(endpoints.register, payload)
+      toast.success(data.message)
+      await router.replace({ name: 'login' })
+    } catch (error) {
+      toast.error(errorMessage(error))
+    } finally {
+      loading.value = false
+    }
   }
+    
+  
 
   async function forgotPassword(email) {
     const { data } = await client.post(endpoints.forgotPassword, { email })
