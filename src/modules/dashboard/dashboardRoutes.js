@@ -1,0 +1,40 @@
+import DashboardLayout from '@/layouts/view/DashboardLayout.vue'
+
+const comingSoon = () => import('./views/ComingSoonView.vue')
+
+// meta.roles = who may open the page. No roles = any logged-in user.
+// Replace `comingSoon` with the real page component as you build each one.
+export default [
+  {
+    path: '/',
+    component: DashboardLayout,
+    meta: { requiresAuth: true },
+    children: [
+      { path: '', redirect: '/dashboard' },
+      { path: 'dashboard', name: 'dashboard', component: () => import('./views/DashboardView.vue'), meta: { title: 'Overview' } },
+
+      // Shared
+      { path: 'transactions', name: 'transactions', component: comingSoon, meta: { title: 'Transactions', roles: ['lender', 'borrower'] } },
+      { path: 'profile', name: 'profile', component: comingSoon, meta: { title: 'Profile & settings' } },
+      { path: 'help', name: 'help', component: comingSoon, meta: { title: 'Help & support' } },
+
+      // Lender
+      { path: 'lender/loans', name: 'lender.loans', component: comingSoon, meta: { title: 'My loans', roles: ['lender'] } },
+      { path: 'lender/offers', name: 'lender.offers', component: comingSoon, meta: { title: 'Offers', roles: ['lender'] } },
+      { path: 'lender/requests', name: 'lender.requests', component: comingSoon, meta: { title: 'Review requests', roles: ['lender'] } },
+      { path: 'lender/members', name: 'lender.members', component: comingSoon, meta: { title: 'Members', roles: ['lender'] } },
+
+      // Borrower
+      { path: 'borrower/loans', name: 'borrower.loans', component: comingSoon, meta: { title: 'My loans', roles: ['borrower'] } },
+      { path: 'borrower/offers', name: 'borrower.offers', component: comingSoon, meta: { title: 'Find offers', roles: ['borrower'] } },
+
+      // Admin
+      { path: 'admin/members', name: 'admin.members', component: comingSoon, meta: { title: 'Members', roles: ['admin'] } },
+      { path: 'admin/verifications', name: 'admin.verifications', component: comingSoon, meta: { title: 'Verifications', roles: ['admin'] } },
+      { path: 'admin/loans', name: 'admin.loans', component: comingSoon, meta: { title: 'Loans', roles: ['admin'] } },
+      { path: 'admin/transactions', name: 'admin.transactions', component: comingSoon, meta: { title: 'Transactions', roles: ['admin'] } },
+      { path: 'admin/reports', name: 'admin.reports', component: comingSoon, meta: { title: 'Reports', roles: ['admin'] } },
+      { path: 'admin/settings', name: 'admin.settings', component: comingSoon, meta: { title: 'Settings', roles: ['admin'] } },
+    ],
+  },
+]
