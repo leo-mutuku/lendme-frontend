@@ -2,9 +2,9 @@ import { toast } from "vue3-toastify";
 
 class AuthService {
     constructor() {
-        this.token = localStorage.getItem("csr_token");
+        this.token = localStorage.getItem("lendme_token");
 
-        const user = localStorage.getItem("csr_user");
+        const user = localStorage.getItem("lendme_user");
 
         if (user && user !== "undefined") {
             this.user = JSON.parse(user);
@@ -18,20 +18,20 @@ class AuthService {
     }
 
     setUser(user) {
-        localStorage.setItem("csr_user", JSON.stringify(user));
+        localStorage.setItem("lendme_user", JSON.stringify(user));
         this.user = user;
     }
 
     login(token, user) {
-        localStorage.setItem("csr_token", token);
-        localStorage.setItem("csr_user", JSON.stringify(user));
+        localStorage.setItem("lendme_token", token);
+        localStorage.setItem("lendme_user", JSON.stringify(user));
         this.token = token;
         this.user = user;
     }
 
     logout() {
-        localStorage.removeItem("csr_token");
-        localStorage.removeItem("csr_user");
+        localStorage.removeItem("lendme_token");
+        localStorage.removeItem("lendme_user");
         this.token = null;
         this.user = null;
         toast.success("Logout successful");

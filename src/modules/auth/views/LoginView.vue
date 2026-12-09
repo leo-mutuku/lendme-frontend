@@ -69,6 +69,8 @@
 
     <GoogleAuthButton @click="auth.loginWithGoogle()" />
 
+    <OtpVerificationDialog v-model="showOtp" :email="unverifiedEmail" @verified="onVerified" />
+
     <p class="text-body-2 text-on-surface-muted mt-6">
       New to LendMe?
       <router-link :to="{ name: 'register' }"
@@ -80,12 +82,17 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import GoogleAuthButton from '../components/GoogleAuthButton.vue'
+import OtpVerificationDialog from '../components/OtpVerificationDialog.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
+const router = useRouter()
+const showOtp = ref(false)
+const unverifiedEmail = ref('')
+const onVerified = () => router.replace(route.query.redirect || auth.homeFor())
 
 const form = ref(null)
 const showPassword = ref(false)
@@ -106,7 +113,12 @@ async function submit() {
   const { valid } = await form.value.validate()
   if (!valid) return
 
-  await auth.login(credentials, route.query.redirect)
+  const result = await auth.login(credentials, route.query.redirect)
+  if (result.code === 'EMAIL_NOT_VERIFIED' && credentials.login.includes('@')) {
+    unverifiedEmail.value = credentials.login
+    await auth.resendVerification(unverifiedEmail.value)
+    showOtp.value = true
+  }
 }
 </script>
 

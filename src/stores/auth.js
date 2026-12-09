@@ -24,12 +24,19 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(credentials, redirect) {
     loading.value = true
     try {
-      const { data } = await client.post(endpoints.login, credentials)
-      setSession(data.token, data.user)
-      toast.success(`Welcome back, ${data.user?.first_name ?? ''}`.trim())
-      await router.replace(redirect || homeFor(data.user))
+      const payload = {
+        identifier: credentials.login,
+        password: credentials.password,
+      }
+      const { data } = await client.post(endpoints.login, payload)
+      setSession(data.accessToken, { id: data.userId })
+      toast.success('Welcome back!')
+     // await router.replace(redirect || homeFor())
+      return { ok: true }
     } catch (error) {
       toast.error(errorMessage(error))
+      // e.g. 'EMAIL_NOT_VERIFIED', 'INVALID_CREDENTIALS', 'ACCOUNT_LOCKED' (backend ApiError.code)
+      return { ok: false, code: error?.response?.data?.code }
     } finally {
       loading.value = false
     }
