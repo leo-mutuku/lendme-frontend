@@ -38,29 +38,49 @@ export const useAuthStore = defineStore('auth', () => {
   async function register(account) {
     loading.value = true
     try {
-      // Send only the fields the backend's RegisterRequest accepts.
-      // passwordConfirmation and terms are checked by the form and stay on the frontend.
       const payload = {
         firstName: account.firstName,
         lastName: account.lastName,
         idNumber: account.idNumber,
+        accountType: account.role.toUpperCase(), // 'borrower' → 'BORROWER' (Java enum names are case-sensitive)
         phoneNumber: account.phoneNumber,
         email: account.email,
         password: account.password,
       }
-      // The backend replies with { message } only. The user must verify their
-      // email before they get tokens, so no session is set here.
+      
       const { data } = await client.post(endpoints.register, payload)
       toast.success(data.message)
-      await router.replace({ name: 'login' })
+      return true
     } catch (error) {
       toast.error(errorMessage(error))
+      return false
     } finally {
       loading.value = false
     }
   }
-    
-  
+
+  async function verifyEmail(email, otp) {
+    try {
+      const { data } = await client.post(endpoints.verifyEmail, { email, otp })
+      setSession(data.accessToken, { id: data.userId, email })
+      toast.success('Email verified. Welcome to LendMe!')
+      return true
+    } catch (error) {
+      toast.error(errorMessage(error))
+      return false
+    }
+  }
+
+  async function resendVerification(email) {
+    try {
+      const { data } = await client.post(endpoints.resendVerification, { email })
+      toast.info(data.message)
+      return true
+    } catch (error) {
+      toast.error(errorMessage(error))
+      return false
+    }
+  }
 
   async function forgotPassword(email) {
     const { data } = await client.post(endpoints.forgotPassword, { email })
@@ -93,6 +113,8 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     login,
     register,
+    verifyEmail,
+    resendVerification,
     forgotPassword,
     loginWithGoogle,
     logout,

@@ -1,23 +1,17 @@
 import { fileURLToPath, URL } from 'node:url'
 
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import path from 'path'
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
-
-  return {
+// The app calls the backend directly (VITE_API_BASE_URL); the backend allows
+// this origin through CORS, so no dev-server proxy is needed.
+export default defineConfig({
   server: {
-    proxy: {
-      // Forward /api/* to the Spring Boot backend during development.
-      '/api': {
-        target: env.VITE_API_PROXY_TARGET || 'http://localhost:8080',
-        changeOrigin: true,
-      },
-    },
+    port: 5173,
+    strictPort: true, // fail instead of moving to another port the backend's CORS list doesn't allow
   },
   plugins: [
     vue(),
@@ -29,5 +23,4 @@ export default defineConfig(({ mode }) => {
       '@': path.resolve(__dirname, './src'),
     },
   },
-  }
 })
