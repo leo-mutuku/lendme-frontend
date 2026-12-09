@@ -37,7 +37,10 @@ client.interceptors.request.use(authInterceptor);
 client.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    // Only a 401 on a request that carried our token means the session expired.
+    // A 401 from /auth/login (wrong password) must not log out or reload the page.
+    const sentToken = !!error.config?.headers?.Authorization;
+    if (error.response && error.response.status === 401 && sentToken) {
       AuthService.logout();
     }
 
