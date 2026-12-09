@@ -144,6 +144,8 @@
 
     <GoogleAuthButton label="Sign up with Google" @click="auth.loginWithGoogle(account.role)" />
 
+    <OtpVerificationDialog v-model="showOtp" :email="registeredEmail" @verified="onVerified" />
+
     <p class="text-body-2 text-on-surface-muted mt-6">
       Already have an account?
       <router-link :to="{ name: 'login' }" class="auth-link">Log in →</router-link>
@@ -153,13 +155,15 @@
 
 <script setup>
 import { reactive, ref, computed } from 'vue'
-import { useRoute} from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import RoleSelector from '../components/RoleSelector.vue'
 import GoogleAuthButton from '../components/GoogleAuthButton.vue'
+import OtpVerificationDialog from '../components/OtpVerificationDialog.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
+const router = useRouter()
 
 const form = ref(null)
 const showPassword = ref(false)
@@ -191,11 +195,22 @@ const rules = {
 
 const loading = computed(() => auth.loading)
 
+const showOtp = ref(false)
+const registeredEmail = ref('')
+
 const submit = async () => {
   const { valid } = await form.value.validate()
   if (!valid) return;
-  await auth.register(account)
+
+  const created = await auth.register(account)
+  if (created) {
+    registeredEmail.value = account.email
+    showOtp.value = true
+  }
 }
+
+// Verified: the store has already saved the tokens, so go to the app.
+const onVerified = () => router.replace(auth.homeFor())
 </script>
 
 <style scoped>

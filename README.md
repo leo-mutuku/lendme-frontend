@@ -47,8 +47,7 @@ The defaults in `.env.example` work for local development. You only need to edit
 | Variable                | Default                 | What it does                                                                                     |
 | ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
 | `VITE_APP_NAME`         | `LendMe`                | App name shown in the UI.                                                                        |
-| `VITE_API_BASE_URL`     | `/api/v1`               | Base URL for API calls. Keep it relative in development so requests go through the Vite proxy.   |
-| `VITE_API_PROXY_TARGET` | `http://localhost:8080` | Where the dev server forwards `/api/*` requests (the backend). Only used by `npm run dev`.         |
+| `VITE_API_BASE_URL`     | `http://localhost:8080/api/v1` | Full URL of the backend API. The browser calls it directly.                               |
 
 Vite reads `.env` only at startup, so restart `npm run dev` after changing it.
 
@@ -58,31 +57,31 @@ Vite reads `.env` only at startup, so restart `npm run dev` after changing it.
 npm run dev
 ```
 
-Open the URL printed in the terminal (usually <http://localhost:5173>). You should land on the login page.
+Open <http://localhost:5173>. The port is fixed (`strictPort` in `vite.config.js`) because the backend only accepts requests from the origins in its CORS list; if 5173 is taken, `npm run dev` stops instead of picking another port. You should land on the login page.
 
 ### 5. Check that everything is connected
 
 1. Open the browser dev tools → **Network** tab.
 2. Go to **Create account** and submit the form.
-3. You should see a request to `/api/v1/auth/register` that returns a response from the backend (a `2xx`, or a `4xx` with a validation message).
+3. You should see a request to `http://localhost:8080/api/v1/auth/register` that returns a response from the backend (a `2xx`, or a `4xx` with a validation message).
 
 ### How API requests reach the backend
 
 ```
-Browser ──► http://localhost:5173/api/v1/...  (Vite dev server)
-                     │  proxy (vite.config.js)
-                     ▼
-            http://localhost:8080/api/v1/...  (Spring Boot)
+Browser (page from http://localhost:5173)
+   │  direct request, checked by CORS
+   ▼
+http://localhost:8080/api/v1/...  (Spring Boot)
 ```
 
-The browser only ever talks to the Vite server, so there are no CORS issues in development.
+The page and the API are on different origins, so the browser first sends a CORS "preflight" (`OPTIONS`) request. The backend answers it using `CORS_ALLOWED_ORIGINS` (default `http://localhost:5173`; see `SecurityConfig` in the backend). If you serve the frontend from another URL, add it there.
 
 ### Troubleshooting
 
 | Symptom                                                  | Likely cause and fix                                                                                         |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| API calls fail with `500` / `ECONNREFUSED` in the terminal | The backend isn't running. Start it (step 2) and check `VITE_API_PROXY_TARGET`.                             |
-| API calls return `404`                                   | `VITE_API_BASE_URL` doesn't match the backend prefix. It should be `/api/v1`.                                |
+| Browser console shows a CORS error / `Network Error`     | The backend isn't running, or the page's origin isn't in the backend's `CORS_ALLOWED_ORIGINS`. Start the backend (step 2) and check both URLs. |
+| API calls return `404`                                   | `VITE_API_BASE_URL` doesn't match the backend prefix. It should be `http://localhost:8080/api/v1`.                                |
 | Changes to `.env` have no effect                         | Restart `npm run dev`.                                                                                       |
 | `npm install` fails or shows engine warnings             | Your Node version is too old. Install Node 22.18+ or 24.12+.                                                 |
 | Backend fails to start with a database error            | PostgreSQL isn't up. Run `docker compose ps` in the backend folder and check that the `postgres` container is running. |
