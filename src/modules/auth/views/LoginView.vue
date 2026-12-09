@@ -92,7 +92,7 @@ const route = useRoute()
 const router = useRouter()
 const showOtp = ref(false)
 const unverifiedEmail = ref('')
-const onVerified = () => router.replace(route.query.redirect || auth.homeFor())
+const onVerified = () => router.push(route.query.redirect || { name: 'dashboard' })
 
 const form = ref(null)
 const showPassword = ref(false)

@@ -29,9 +29,10 @@ export const useAuthStore = defineStore('auth', () => {
         password: credentials.password,
       }
       const { data } = await client.post(endpoints.login, payload)
-      setSession(data.accessToken, { id: data.userId })
-      toast.success('Welcome back!')
-     // await router.replace(redirect || homeFor())
+      const sessionUser = toSessionUser(data.user)
+      setSession(data.accessToken, sessionUser)
+      toast.success(`Welcome back, ${sessionUser.first_name}`)
+      await router.push(redirect || { name: 'dashboard' }) // DashboardView picks the borrower/lender/admin screen
       return { ok: true }
     } catch (error) {
       toast.error(errorMessage(error))
@@ -69,7 +70,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function verifyEmail(email, otp) {
     try {
       const { data } = await client.post(endpoints.verifyEmail, { email, otp })
-      setSession(data.accessToken, { id: data.userId, email })
+      setSession(data.accessToken, toSessionUser(data.user))
       toast.success('Email verified. Welcome to LendMe!')
       return true
     } catch (error) {
@@ -109,10 +110,6 @@ export const useAuthStore = defineStore('auth', () => {
     AuthService.logout()
   }
 
-  function homeFor() {
-    return '/'
-  }
-
   return {
     user,
     token,
@@ -125,9 +122,24 @@ export const useAuthStore = defineStore('auth', () => {
     forgotPassword,
     loginWithGoogle,
     logout,
-    homeFor,
   }
 })
+
+/**
+ * Turns the backend's UserSummary into the shape the layout and dashboards use:
+ * { id, first_name, last_name, email, role: 'admin' | 'lender' | 'borrower' }.
+ * ADMIN is a permission (roles), borrower/lender is the account type.
+ */
+export function toSessionUser(user) {
+  const isAdmin = user?.roles?.includes('ADMIN')
+  return {
+    id: user.id,
+    first_name: user.firstName,
+    last_name: user.lastName,
+    email: user.email,
+    role: isAdmin ? 'admin' : user.accountType?.toLowerCase(),
+  }
+}
 
 export function errorMessage(error) {
   return error?.response?.data?.message || 'Something went wrong. Please try again.'

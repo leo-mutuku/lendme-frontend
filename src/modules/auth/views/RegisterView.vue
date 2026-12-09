@@ -210,7 +210,7 @@ const submit = async () => {
 }
 
 // Verified: the store has already saved the tokens, so go to the app.
-const onVerified = () => router.replace(auth.homeFor())
+const onVerified = () => router.push({ name: 'dashboard' })
 </script>
 
 <style scoped>
