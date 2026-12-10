@@ -170,3 +170,18 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the branching workflow.
 ## Recommended IDE setup
 
 [VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar).
+
+## Run with Docker
+
+Start the backend first (`docker compose up -d --build` in the `lendme` repo), then:
+
+```bash
+docker compose up -d --build
+```
+
+The app is served by nginx on http://localhost:3000.
+
+`VITE_API_BASE_URL` is baked in at build time (default `http://localhost:8080/api/v1`).
+To point at another API, rebuild with it set, e.g.
+`VITE_API_BASE_URL=https://api.example.com/api/v1 docker compose up -d --build`,
+and add the frontend's URL to the backend's `CORS_ALLOWED_ORIGINS`.
