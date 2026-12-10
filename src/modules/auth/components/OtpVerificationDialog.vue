@@ -8,9 +8,9 @@
         <v-btn icon="mdi-close" variant="text" size="small" aria-label="Close" @click="open = false" />
       </div>
 
-      <h2 class="otp-title mb-2">Verify your email</h2>
+      <h2 class="otp-title mb-2">{{ flow.title }}</h2>
       <p class="text-body-2 text-on-surface-muted mb-6">
-        We sent a 6-digit code to <strong>{{ email }}</strong>. It expires in 10 minutes.
+        We sent a 6-digit code to <strong>{{ flow.destination }}</strong>. It expires in 10 minutes.
       </p>
 
       <v-form @submit.prevent="submit">
@@ -35,7 +35,7 @@
           class="text-none font-weight-bold"
           elevation="0"
         >
-          Verify email
+          {{ flow.submitLabel }}
         </v-btn>
       </v-form>
 
@@ -51,17 +51,17 @@
 
 <script setup>
 import { ref, watch, onBeforeUnmount } from 'vue'
-import { useAuthStore } from '@/stores/auth'
+import { OtpFlow } from '../otp/OtpFlow'
 
+// The dialog works with any OtpFlow (email verification, login, ...); it never checks which one.
 const props = defineProps({
-  email: { type: String, required: true },
+  flow: { type: OtpFlow, required: true },
 })
 const emit = defineEmits(['verified'])
 const open = defineModel({ type: Boolean, default: false })
 
 const RESEND_COOLDOWN_SECONDS = 60 // matches lendme.security.otp.resend-cooldown
 
-const auth = useAuthStore()
 const otp = ref('')
 const verifying = ref(false)
 const resending = ref(false)
@@ -80,7 +80,7 @@ function startCooldown() {
 async function submit() {
   if (otp.value.length !== 6 || verifying.value) return
   verifying.value = true
-  const ok = await auth.verifyEmail(props.email, otp.value)
+  const ok = await props.flow.verify(otp.value)
   verifying.value = false
 
   if (ok) {
@@ -93,7 +93,7 @@ async function submit() {
 
 async function resend() {
   resending.value = true
-  const ok = await auth.resendVerification(props.email)
+  const ok = await props.flow.resend()
   resending.value = false
   if (ok) {
     otp.value = ''

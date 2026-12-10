@@ -4,7 +4,6 @@ import { toast } from 'vue3-toastify'
 
 import client from '@/services'
 import AuthService from '@/modules/auth/AuthService'
-import router from '@/router'
 import { endpoints } from '@/stores/constants'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -23,7 +22,12 @@ export const useAuthStore = defineStore('auth', () => {
     return sessionUser
   }
 
-  async function login(credentials, redirect) {
+  /**
+   * Login step 1: checks the password; the backend then emails a login code.
+   * Returns { ok, sentTo } so the view can open the code dialog, or { ok: false, code } on error,
+   * e.g. code 'EMAIL_NOT_VERIFIED', 'INVALID_CREDENTIALS' or 'ACCOUNT_LOCKED' (backend ApiError.code).
+   */
+  async function login(credentials) {
     loading.value = true
     try {
       const payload = {
@@ -31,16 +35,26 @@ export const useAuthStore = defineStore('auth', () => {
         password: credentials.password,
       }
       const { data } = await client.post(endpoints.login, payload)
-      const sessionUser = setSession(data)
-      toast.success(`Welcome back, ${sessionUser.first_name}`)
-      await router.push(redirect || { name: 'dashboard' }) // DashboardView picks the borrower/lender/admin screen
-      return { ok: true }
+      toast.info(data.message)
+      return { ok: true, sentTo: data.sentTo }
     } catch (error) {
       toast.error(errorMessage(error))
-      // e.g. 'EMAIL_NOT_VERIFIED', 'INVALID_CREDENTIALS', 'ACCOUNT_LOCKED' (backend ApiError.code)
       return { ok: false, code: error?.response?.data?.code }
     } finally {
       loading.value = false
+    }
+  }
+
+  /** Login step 2: the emailed code; on success the session starts. */
+  async function verifyLogin(identifier, otp) {
+    try {
+      const { data } = await client.post(endpoints.verifyLogin, { identifier, otp })
+      const sessionUser = setSession(data)
+      toast.success(`Welcome back, ${sessionUser.first_name}`)
+      return true
+    } catch (error) {
+      toast.error(errorMessage(error))
+      return false
     }
   }
 
@@ -116,6 +130,7 @@ export const useAuthStore = defineStore('auth', () => {
     loading,
     isAuthenticated,
     login,
+    verifyLogin,
     register,
     verifyEmail,
     resendVerification,

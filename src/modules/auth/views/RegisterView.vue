@@ -149,7 +149,7 @@
     </v-form>
 
 
-    <OtpVerificationDialog v-model="showOtp" :email="registeredEmail" @verified="onVerified" />
+    <OtpVerificationDialog v-if="otpFlow" v-model="showOtp" :flow="otpFlow" @verified="onVerified" />
 
     <p class="text-body-2 text-on-surface-muted mt-6">
       Already have an account?
@@ -159,14 +159,14 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { reactive, ref, shallowRef, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import RoleSelector from '../components/RoleSelector.vue'
 import OtpVerificationDialog from '../components/OtpVerificationDialog.vue'
+import { EmailVerificationFlow } from '../otp/OtpFlow'
 
 const auth = useAuthStore()
-const route = useRoute()
 const router = useRouter()
 
 const form = ref(null)
@@ -213,7 +213,7 @@ watch(
 const loading = computed(() => auth.loading)
 
 const showOtp = ref(false)
-const registeredEmail = ref('')
+const otpFlow = shallowRef(null)
 
 const submit = async () => {
   const { valid } = await form.value.validate()
@@ -223,7 +223,7 @@ const submit = async () => {
   const { ok, errors } = await auth.register(account)
   serverErrors.value = errors
   if (ok) {
-    registeredEmail.value = account.email
+    otpFlow.value = new EmailVerificationFlow(auth, account.email)
     showOtp.value = true
   }
 }

@@ -68,7 +68,7 @@
     </v-form>
 
 
-    <OtpVerificationDialog v-model="showOtp" :email="unverifiedEmail" @verified="onVerified" />
+    <OtpVerificationDialog v-if="otpFlow" v-model="showOtp" :flow="otpFlow" @verified="onVerified" />
 
     <p class="text-body-2 text-on-surface-muted mt-6">
       New to LendMe?
@@ -80,16 +80,17 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import OtpVerificationDialog from '../components/OtpVerificationDialog.vue'
+import { EmailVerificationFlow, LoginOtpFlow } from '../otp/OtpFlow'
 
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const showOtp = ref(false)
-const unverifiedEmail = ref('')
+const otpFlow = shallowRef(null) // which code the dialog asks for: login code or email verification
 const onVerified = () => router.push(route.query.redirect || { name: 'dashboard' })
 
 const form = ref(null)
@@ -111,12 +112,18 @@ async function submit() {
   const { valid } = await form.value.validate()
   if (!valid) return
 
-  const result = await auth.login(credentials, route.query.redirect)
-  if (result.code === 'EMAIL_NOT_VERIFIED' && credentials.login.includes('@')) {
-    unverifiedEmail.value = credentials.login
-    await auth.resendVerification(unverifiedEmail.value)
-    showOtp.value = true
+  const result = await auth.login(credentials)
+  if (result.ok) {
+    openOtp(new LoginOtpFlow(auth, credentials, result.sentTo))
+  } else if (result.code === 'EMAIL_NOT_VERIFIED' && credentials.login.includes('@')) {
+    await auth.resendVerification(credentials.login)
+    openOtp(new EmailVerificationFlow(auth, credentials.login))
   }
+}
+
+function openOtp(flow) {
+  otpFlow.value = flow
+  showOtp.value = true
 }
 </script>
 
