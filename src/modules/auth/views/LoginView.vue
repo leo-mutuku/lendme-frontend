@@ -1,10 +1,18 @@
 
 <template>
   <div>
-    <h1 class="auth-title mb-6">Welcome back</h1>
+    <h1 class="auth-title mb-6">
+      Welcome back
+    </h1>
 
-    <v-form ref="form" @submit.prevent="submit">
-      <label for="login" class="auth-label">Email or phone number</label>
+    <v-form
+      ref="form"
+      @submit.prevent="submit"
+    >
+      <label
+        for="login"
+        class="auth-label"
+      >Email or phone number</label>
       <v-text-field
         id="login"
         v-model.trim="credentials.login"
@@ -17,7 +25,10 @@
         class="mt-2 mb-2"
       />
 
-      <label for="password" class="auth-label">Password</label>
+      <label
+        for="password"
+        class="auth-label"
+      >Password</label>
       <v-text-field
         id="password"
         v-model="credentials.password"
@@ -31,37 +42,49 @@
         class="mt-2"
       >
         <template #append-inner>
-          <button type="button"
-           class="auth-inline-btn"
-            @click="showPassword = !showPassword">
+          <button
+            type="button"
+            class="auth-inline-btn"
+            @click="showPassword = !showPassword"
+          >
             {{ showPassword ? 'Hide' : 'Show' }}
           </button>
         </template>
       </v-text-field>
 
       <div class="d-flex align-center justify-space-between mb-6">
-        <v-checkbox v-model="credentials.remember" 
-        label="Keep me signed in" 
-        density="compact" 
-        color="primary" 
-        hide-details 
+        <v-checkbox
+          v-model="credentials.remember" 
+          label="Keep me signed in" 
+          density="compact" 
+          color="primary" 
+          hide-details 
         />
-        <router-link :to="{ name: 'forgot-password' }" 
-        class="auth-link">
-        Forgot password?
-      </router-link>
+        <router-link
+          :to="{ name: 'forgot-password' }" 
+          class="auth-link"
+        >
+          Forgot password?
+        </router-link>
       </div>
 
-      <v-btn type="submit"
-      color="secondary"
-      size="large"
-      block
-      :loading="auth.loading"
-      class="text-none font-weight-bold"
-      elevation="0">
+      <v-btn
+        type="submit"
+        color="secondary"
+        size="large"
+        block
+        :loading="auth.loading"
+        class="text-none font-weight-bold"
+        elevation="0"
+      >
         Log in
         <template #loader>
-          <v-progress-circular indeterminate size="20" width="2" class="mr-2" />
+          <v-progress-circular
+            indeterminate
+            size="20"
+            width="2"
+            class="mr-2"
+          />
           Logging in…
         </template>
       </v-btn>
@@ -69,12 +92,18 @@
 
     <GoogleAuthButton @click="auth.loginWithGoogle()" />
 
-    <OtpVerificationDialog v-model="showOtp" :email="unverifiedEmail" @verified="onVerified" />
+    <OtpVerificationDialog
+      v-model="showOtp"
+      :email="unverifiedEmail"
+      @verified="onVerified"
+    />
 
     <p class="text-body-2 text-on-surface-muted mt-6">
       New to LendMe?
-      <router-link :to="{ name: 'register' }"
-       class="auth-link">Create an account
+      <router-link
+        :to="{ name: 'register' }"
+        class="auth-link"
+      >Create an account
       </router-link>
     </p>
   </div>

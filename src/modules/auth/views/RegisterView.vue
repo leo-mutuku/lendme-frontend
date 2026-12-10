@@ -1,13 +1,27 @@
 <template>
   <div>
-    <h1 class="auth-title mb-2">Create your account</h1>
+    <h1 class="auth-title mb-2">
+      Create your account
+    </h1>
 
-    <v-form ref="form" @submit.prevent="submit">
-      <RoleSelector v-model="account.role" class="mb-6" />
+    <v-form
+      ref="form"
+      @submit.prevent="submit"
+    >
+      <RoleSelector
+        v-model="account.role"
+        class="mb-6"
+      />
 
       <v-row dense>
-        <v-col cols="12" sm="6">
-          <label for="firstName" class="auth-label">
+        <v-col
+          cols="12"
+          sm="6"
+        >
+          <label
+            for="firstName"
+            class="auth-label"
+          >
             First name
           </label>
           <v-text-field
@@ -23,8 +37,14 @@
           />
         </v-col>
 
-        <v-col cols="12" sm="6">
-          <label for="lastName" class="auth-label">
+        <v-col
+          cols="12"
+          sm="6"
+        >
+          <label
+            for="lastName"
+            class="auth-label"
+          >
             Last name
           </label>
           <v-text-field
@@ -42,8 +62,14 @@
       </v-row>
 
       <v-row dense>
-        <v-col cols="12" sm="6">
-          <label for="idNumber" class="auth-label">ID number</label>
+        <v-col
+          cols="12"
+          sm="6"
+        >
+          <label
+            for="idNumber"
+            class="auth-label"
+          >ID number</label>
           <v-text-field
             id="idNumber"
             v-model.trim="account.idNumber"
@@ -57,8 +83,14 @@
           />
         </v-col>
 
-        <v-col cols="12" sm="6">
-          <label for="phoneNumber" class="auth-label">Phone number</label>
+        <v-col
+          cols="12"
+          sm="6"
+        >
+          <label
+            for="phoneNumber"
+            class="auth-label"
+          >Phone number</label>
           <v-text-field
             id="phoneNumber"
             v-model.trim="account.phoneNumber"
@@ -75,7 +107,10 @@
         </v-col>
       </v-row>
 
-      <label for="email" class="auth-label">Email</label>
+      <label
+        for="email"
+        class="auth-label"
+      >Email</label>
       <v-text-field
         id="email"
         v-model.trim="account.email"
@@ -90,8 +125,14 @@
       />
 
       <v-row dense>
-        <v-col cols="12" sm="6">
-          <label for="password" class="auth-label">
+        <v-col
+          cols="12"
+          sm="6"
+        >
+          <label
+            for="password"
+            class="auth-label"
+          >
             Password
           </label>
           <v-text-field
@@ -107,14 +148,24 @@
             :rules="[rules.required, rules.password]"
           >
             <template #append-inner>
-              <button type="button" class="auth-inline-btn" @click="showPassword = !showPassword">
+              <button
+                type="button"
+                class="auth-inline-btn"
+                @click="showPassword = !showPassword"
+              >
                 {{ showPassword ? 'Hide' : 'Show' }}
               </button>
             </template>
           </v-text-field>
         </v-col>
-        <v-col cols="12" sm="6">
-          <label for="passwordConfirmation" class="auth-label">Confirm password</label>
+        <v-col
+          cols="12"
+          sm="6"
+        >
+          <label
+            for="passwordConfirmation"
+            class="auth-label"
+          >Confirm password</label>
           <v-text-field
             id="passwordConfirmation"
             v-model="account.passwordConfirmation"
@@ -130,25 +181,57 @@
         </v-col>
       </v-row>
 
-      <v-checkbox v-model="account.terms" :rules="[rules.terms]" color="primary" density="compact" class="mb-4">
+      <v-checkbox
+        v-model="account.terms"
+        :rules="[rules.terms]"
+        color="primary"
+        density="compact"
+        class="mb-4"
+      >
         <template #label>
-          <span class="text-body-2">I agree to the <a href="/terms" target="_blank" class="auth-link">Terms of service</a> and
-            <a href="/privacy" target="_blank" class="auth-link">Privacy policy</a>.</span>
+          <span class="text-body-2">I agree to the <a
+            href="/terms"
+            target="_blank"
+            class="auth-link"
+          >Terms of service</a> and
+            <a
+              href="/privacy"
+              target="_blank"
+              class="auth-link"
+            >Privacy policy</a>.</span>
         </template>
       </v-checkbox>
 
-      <v-btn type="submit" color="secondary" size="large" block :loading="loading" class="text-none font-weight-bold" elevation="0">
+      <v-btn
+        type="submit"
+        color="secondary"
+        size="large"
+        block
+        :loading="loading"
+        class="text-none font-weight-bold"
+        elevation="0"
+      >
         Create account
       </v-btn>
     </v-form>
 
-    <GoogleAuthButton label="Sign up with Google" @click="auth.loginWithGoogle(account.role)" />
+    <GoogleAuthButton
+      label="Sign up with Google"
+      @click="auth.loginWithGoogle(account.role)"
+    />
 
-    <OtpVerificationDialog v-model="showOtp" :email="registeredEmail" @verified="onVerified" />
+    <OtpVerificationDialog
+      v-model="showOtp"
+      :email="registeredEmail"
+      @verified="onVerified"
+    />
 
     <p class="text-body-2 text-on-surface-muted mt-6">
       Already have an account?
-      <router-link :to="{ name: 'login' }" class="auth-link">Log in →</router-link>
+      <router-link
+        :to="{ name: 'login' }"
+        class="auth-link"
+      >Log in →</router-link>
     </p>
   </div>
 </template>

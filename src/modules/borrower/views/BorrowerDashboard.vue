@@ -3,32 +3,74 @@
     <!-- Header -->
     <div class="d-flex flex-wrap align-start justify-space-between ga-4 mb-8">
       <div>
-        <h1 class="page-title mb-1">Your borrowing, at a glance</h1>
+        <h1 class="page-title mb-1">
+          Your borrowing, at a glance
+        </h1>
         <div class="text-body-2 text-on-surface-muted">
           Welcome back{{ user?.first_name ? `, ${user.first_name}` : '' }}. Here’s where your loans stand today.
         </div>
       </div>
-      <v-btn color="secondary" size="large" prepend-icon="mdi-magnify" class="text-none font-weight-bold" elevation="0" to="/borrower/offers">
+      <v-btn
+        color="secondary"
+        size="large"
+        prepend-icon="mdi-magnify"
+        class="text-none font-weight-bold"
+        elevation="0"
+        to="/borrower/offers"
+      >
         Find an offer
       </v-btn>
     </div>
 
-    <v-alert v-if="error" type="error" variant="tonal" class="mb-6">
+    <v-alert
+      v-if="error"
+      type="error"
+      variant="tonal"
+      class="mb-6"
+    >
       {{ error }}
       <template #append>
-        <v-btn variant="text" class="text-none" @click="load">Try again</v-btn>
+        <v-btn
+          variant="text"
+          class="text-none"
+          @click="load"
+        >
+          Try again
+        </v-btn>
       </template>
     </v-alert>
 
     <!-- Stats -->
     <v-row class="mb-2">
-      <v-col cols="12" sm="6" lg="3">
-        <StatCard :loading="loading" label="Total borrowed" :value="formatKES(data?.stats.total_borrowed)" :caption="`Across ${data?.stats.loans_count ?? 0} loans`" />
+      <v-col
+        cols="12"
+        sm="6"
+        lg="3"
+      >
+        <StatCard
+          :loading="loading"
+          label="Total borrowed"
+          :value="formatKES(data?.stats.total_borrowed)"
+          :caption="`Across ${data?.stats.loans_count ?? 0} loans`"
+        />
       </v-col>
-      <v-col cols="12" sm="6" lg="3">
-        <StatCard :loading="loading" label="Outstanding balance" :value="formatKES(data?.stats.outstanding)" caption="Principal + agreed interest" />
+      <v-col
+        cols="12"
+        sm="6"
+        lg="3"
+      >
+        <StatCard
+          :loading="loading"
+          label="Outstanding balance"
+          :value="formatKES(data?.stats.outstanding)"
+          caption="Principal + agreed interest"
+        />
       </v-col>
-      <v-col cols="12" sm="6" lg="3">
+      <v-col
+        cols="12"
+        sm="6"
+        lg="3"
+      >
         <StatCard
           :loading="loading"
           label="Next repayment"
@@ -36,7 +78,11 @@
           :caption="data?.stats.next_repayment ? `Due ${formatDate(data.stats.next_repayment.date)} · ${data.stats.next_repayment.loan}` : 'Nothing due'"
         />
       </v-col>
-      <v-col cols="12" sm="6" lg="3">
+      <v-col
+        cols="12"
+        sm="6"
+        lg="3"
+      >
         <StatCard
           :loading="loading"
           label="On-time payments"
@@ -48,25 +94,65 @@
 
     <!-- Progress + applications -->
     <v-row class="mb-6">
-      <v-col cols="12" md="8">
-        <v-card class="panel pa-6" elevation="0" rounded="lg" height="100%">
-          <v-skeleton-loader v-if="loading" type="heading, text, text" class="bg-transparent" />
+      <v-col
+        cols="12"
+        md="8"
+      >
+        <v-card
+          class="panel pa-6"
+          elevation="0"
+          rounded="lg"
+          height="100%"
+        >
+          <v-skeleton-loader
+            v-if="loading"
+            type="heading, text, text"
+            class="bg-transparent"
+          />
           <template v-else>
-            <div class="text-subtitle-1 font-weight-bold text-on-surface mb-4">Repayment progress</div>
+            <div class="text-subtitle-1 font-weight-bold text-on-surface mb-4">
+              Repayment progress
+            </div>
             <div class="d-flex align-center justify-space-between mb-4">
-              <div class="panel__figure">{{ formatKES(data?.progress.repaid) }} repaid</div>
+              <div class="panel__figure">
+                {{ formatKES(data?.progress.repaid) }} repaid
+              </div>
               <span class="pill">{{ data?.progress.percent }}% of total</span>
             </div>
-            <v-progress-linear :model-value="data?.progress.percent" color="primary" bg-color="border-subtle" bg-opacity="1" height="8" rounded class="mb-4" />
-            <div class="text-caption text-on-surface-muted">Every on-time payment builds your trust with lenders.</div>
+            <v-progress-linear
+              :model-value="data?.progress.percent"
+              color="primary"
+              bg-color="border-subtle"
+              bg-opacity="1"
+              height="8"
+              rounded
+              class="mb-4"
+            />
+            <div class="text-caption text-on-surface-muted">
+              Every on-time payment builds your trust with lenders.
+            </div>
           </template>
         </v-card>
       </v-col>
-      <v-col cols="12" md="4">
-        <v-card class="panel panel--warm pa-6" elevation="0" rounded="lg" height="100%">
-          <v-skeleton-loader v-if="loading" type="heading, list-item, list-item" class="bg-transparent" />
+      <v-col
+        cols="12"
+        md="4"
+      >
+        <v-card
+          class="panel panel--warm pa-6"
+          elevation="0"
+          rounded="lg"
+          height="100%"
+        >
+          <v-skeleton-loader
+            v-if="loading"
+            type="heading, list-item, list-item"
+            class="bg-transparent"
+          />
           <template v-else>
-            <div class="text-subtitle-1 font-weight-bold text-on-surface mb-4">Your applications</div>
+            <div class="text-subtitle-1 font-weight-bold text-on-surface mb-4">
+              Your applications
+            </div>
             <div class="d-flex justify-space-between mb-3">
               <span class="text-body-2 text-on-surface-muted">Under review</span>
               <span class="text-body-2 font-weight-bold text-primary">{{ data?.applications.under_review }} request</span>
@@ -75,7 +161,10 @@
               <span class="text-body-2 text-on-surface-muted">Open offers for you</span>
               <span class="text-body-2 font-weight-bold text-primary">{{ data?.applications.open_offers }} offers</span>
             </div>
-            <router-link to="/borrower/offers" class="panel__link">Find offers →</router-link>
+            <router-link
+              to="/borrower/offers"
+              class="panel__link"
+            >Find offers →</router-link>
           </template>
         </v-card>
       </v-col>
@@ -83,8 +172,13 @@
 
     <!-- Loans -->
     <div class="d-flex align-center justify-space-between mb-4">
-      <h2 class="text-h6 font-weight-bold text-on-surface">Your loans</h2>
-      <router-link to="/borrower/loans" class="panel__link">View all loans →</router-link>
+      <h2 class="text-h6 font-weight-bold text-on-surface">
+        Your loans
+      </h2>
+      <router-link
+        to="/borrower/loans"
+        class="panel__link"
+      >View all loans →</router-link>
     </div>
     <LoansTable
       :loans="data?.loans ?? []"

@@ -1,14 +1,29 @@
 <template>
-  <v-navigation-drawer v-model="open" :permanent="permanent" color="primary" width="248" class="app-sidebar">
+  <v-navigation-drawer
+    v-model="open"
+    :permanent="permanent"
+    color="primary"
+    width="248"
+    class="app-sidebar"
+  >
     <div class="pa-4">
       <!-- Workspace card -->
       <div class="app-sidebar__workspace pa-4 mb-4">
-        <p class="app-sidebar__overline">Your workspace</p>
-        <p class="text-body-1 font-weight-bold">{{ menu.account }}</p>
+        <p class="app-sidebar__overline">
+          Your workspace
+        </p>
+        <p class="text-body-1 font-weight-bold">
+          {{ menu.account }}
+        </p>
       </div>
 
       <!-- Menu -->
-      <v-list nav density="comfortable" bg-color="transparent" class="pa-0">
+      <v-list
+        nav
+        density="comfortable"
+        bg-color="transparent"
+        class="pa-0"
+      >
         <v-list-item
           v-for="item in menu.items"
           :key="item.to"
@@ -28,12 +43,26 @@
 
       <!-- Trust card -->
       <div class="app-sidebar__workspace pa-4 mt-6">
-        <v-icon icon="mdi-shield-check-outline" color="secondary" class="mb-2" />
-        <p class="text-body-2 font-weight-bold mb-1">Built on trust.</p>
-        <p class="text-caption app-sidebar__muted">Clear terms. Verified members. Every shilling accounted for.</p>
+        <v-icon
+          icon="mdi-shield-check-outline"
+          color="secondary"
+          class="mb-2"
+        />
+        <p class="text-body-2 font-weight-bold mb-1">
+          Built on trust.
+        </p>
+        <p class="text-caption app-sidebar__muted">
+          Clear terms. Verified members. Every shilling accounted for.
+        </p>
       </div>
 
-      <v-btn variant="text" size="small" class="text-none mt-4 px-1 app-sidebar__muted" append-icon="mdi-logout" @click="AuthService.logout()">
+      <v-btn
+        variant="text"
+        size="small"
+        class="text-none mt-4 px-1 app-sidebar__muted"
+        append-icon="mdi-logout"
+        @click="AuthService.logout()"
+      >
         Sign out
       </v-btn>
     </div>
