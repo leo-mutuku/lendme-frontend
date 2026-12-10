@@ -1,4 +1,4 @@
-const kes = new Intl.NumberFormat('en-KE', { maximumFractionDigits: 0 })
+const kes = new Intl.NumberFormat('en-KE', { maximumFractionDigits: 2 })
 
 /** 12000 → "KES 12,000" */
 export const formatKES = (amount) => `KES ${kes.format(amount ?? 0)}`

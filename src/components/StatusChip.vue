@@ -12,8 +12,17 @@ const props = defineProps({
   status: { type: String, required: true },
 })
 
-// status → [label, text colour, background colour]
+// status → [label, text colour, background colour]. Backend statuses arrive in UPPER_CASE.
 const styles = {
+  open: ['Open', 'success', 'success-soft'],
+  approved: ['Approved', 'success', 'success-soft'],
+  submitted: ['Submitted', 'warning', 'warning-soft'],
+  paused: ['Paused', 'on-surface-muted', 'border-subtle'],
+  closed: ['Closed', 'on-surface-muted', 'border-subtle'],
+  exhausted: ['Fully lent', 'on-surface-muted', 'border-subtle'],
+  withdrawn: ['Withdrawn', 'on-surface-muted', 'border-subtle'],
+  rejected: ['Rejected', 'error', 'warning-soft'],
+  defaulted: ['Defaulted', 'error', 'warning-soft'],
   active: ['Active', 'success', 'success-soft'],
   repaid: ['Repaid', 'success', 'success-soft'],
   confirmed: ['Confirmed', 'success', 'success-soft'],
@@ -24,7 +33,7 @@ const styles = {
   failed: ['Failed', 'error', 'warning-soft'],
 }
 
-const style = computed(() => styles[props.status] ?? [props.status, 'on-surface-muted', 'border-subtle'])
+const style = computed(() => styles[props.status.toLowerCase()] ?? [props.status, 'on-surface-muted', 'border-subtle'])
 </script>
 
 

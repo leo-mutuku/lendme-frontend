@@ -33,6 +33,7 @@ export default {
       { title: 'Overview', icon: 'mdi-view-dashboard-outline', to: '/dashboard' },
       { title: 'My loans', icon: 'mdi-wallet-outline', to: '/borrower/loans' },
       { title: 'Find offers', icon: 'mdi-handshake-outline', to: '/borrower/offers' },
+      { title: 'My applications', icon: 'mdi-clipboard-text-outline', to: '/borrower/applications' },
       { title: 'Transactions', icon: 'mdi-swap-horizontal', to: '/transactions' },
       { title: 'Profile & settings', icon: 'mdi-account-circle-outline', to: '/profile' },
       { title: 'Help & support', icon: 'mdi-help-circle-outline', to: '/help' },
