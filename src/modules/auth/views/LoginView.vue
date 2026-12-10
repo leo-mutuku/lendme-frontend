@@ -67,7 +67,6 @@
       </v-btn>
     </v-form>
 
-    <GoogleAuthButton @click="auth.loginWithGoogle()" />
 
     <OtpVerificationDialog v-model="showOtp" :email="unverifiedEmail" @verified="onVerified" />
 
@@ -84,7 +83,6 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import GoogleAuthButton from '../components/GoogleAuthButton.vue'
 import OtpVerificationDialog from '../components/OtpVerificationDialog.vue'
 
 const auth = useAuthStore()

@@ -33,7 +33,7 @@
         <p class="text-caption app-sidebar__muted">Clear terms. Verified members. Every shilling accounted for.</p>
       </div>
 
-      <v-btn variant="text" size="small" class="text-none mt-4 px-1 app-sidebar__muted" append-icon="mdi-logout" @click="AuthService.logout()">
+      <v-btn variant="text" size="small" class="text-none mt-4 px-1 app-sidebar__muted" append-icon="mdi-logout" @click="auth.logout()">
         Sign out
       </v-btn>
     </div>
@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-import AuthService from '@/modules/auth/AuthService'
+import { useAuthStore } from '@/stores/auth'
 
 defineProps({
   menu: { type: Object, required: true }, // one entry from layouts/navigation.js
@@ -49,6 +49,8 @@ defineProps({
 })
 
 const open = defineModel({ type: Boolean, default: true })
+
+const auth = useAuthStore()
 </script>
 
 <style scoped>

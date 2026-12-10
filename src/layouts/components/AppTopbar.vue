@@ -37,7 +37,7 @@
 
       <v-list density="compact" min-width="200">
         <v-list-item to="/profile" prepend-icon="mdi-account-circle-outline" title="Profile & settings" />
-        <v-list-item prepend-icon="mdi-logout" title="Sign out" @click="AuthService.logout()" />
+        <v-list-item prepend-icon="mdi-logout" title="Sign out" @click="auth.logout()" />
       </v-list>
     </v-menu>
   </v-app-bar>
@@ -45,7 +45,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import AuthService from '@/modules/auth/AuthService'
+import { useAuthStore } from '@/stores/auth'
 import { initials } from '@/utils/format'
 import logoMark from '@/assets/images/lendme-logo-mark.svg'
 
@@ -57,6 +57,8 @@ defineEmits(['toggle-menu'])
 
 const fullName = computed(() => [props.user?.first_name, props.user?.last_name].filter(Boolean).join(' ') || 'LendMe member')
 const roleLabel = computed(() => ({ admin: 'Administrator', lender: 'Verified lender', borrower: 'Verified borrower' })[props.user?.role] ?? '')
+
+const auth = useAuthStore()
 </script>
 
 <style scoped>

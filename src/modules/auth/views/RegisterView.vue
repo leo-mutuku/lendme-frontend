@@ -12,6 +12,7 @@
           </label>
           <v-text-field
             id="firstName"
+            :error-messages="serverErrors.firstName"
             v-model.trim="account.firstName"
             variant="outlined"
             density="comfortable"
@@ -29,6 +30,7 @@
           </label>
           <v-text-field
             id="lastName"
+            :error-messages="serverErrors.lastName"
             v-model.trim="account.lastName"
             variant="outlined"
             density="comfortable"
@@ -46,6 +48,7 @@
           <label for="idNumber" class="auth-label">ID number</label>
           <v-text-field
             id="idNumber"
+            :error-messages="serverErrors.idNumber"
             v-model.trim="account.idNumber"
             variant="outlined"
             density="comfortable"
@@ -61,6 +64,7 @@
           <label for="phoneNumber" class="auth-label">Phone number</label>
           <v-text-field
             id="phoneNumber"
+            :error-messages="serverErrors.phoneNumber"
             v-model.trim="account.phoneNumber"
             variant="outlined"
             density="comfortable"
@@ -78,6 +82,7 @@
       <label for="email" class="auth-label">Email</label>
       <v-text-field
         id="email"
+        :error-messages="serverErrors.email"
         v-model.trim="account.email"
         variant="outlined"
         density="comfortable"
@@ -96,6 +101,7 @@
           </label>
           <v-text-field
             id="password"
+            :error-messages="serverErrors.password"
             v-model="account.password"
             variant="outlined"
             density="comfortable"
@@ -142,7 +148,6 @@
       </v-btn>
     </v-form>
 
-    <GoogleAuthButton label="Sign up with Google" @click="auth.loginWithGoogle(account.role)" />
 
     <OtpVerificationDialog v-model="showOtp" :email="registeredEmail" @verified="onVerified" />
 
@@ -154,11 +159,10 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed } from 'vue'
+import { reactive, ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import RoleSelector from '../components/RoleSelector.vue'
-import GoogleAuthButton from '../components/GoogleAuthButton.vue'
 import OtpVerificationDialog from '../components/OtpVerificationDialog.vue'
 
 const auth = useAuthStore()
@@ -193,6 +197,19 @@ const rules = {
 }
 
 
+// Field errors returned by the backend, e.g. { idNumber: 'ID number ...' }.
+const serverErrors = ref({})
+
+// Clear a server error as soon as the user edits that field.
+watch(
+  () => ({ ...account }),
+  (now, before) => {
+    Object.keys(serverErrors.value)
+      .filter((field) => now[field] !== before[field])
+      .forEach((field) => delete serverErrors.value[field])
+  },
+)
+
 const loading = computed(() => auth.loading)
 
 const showOtp = ref(false)
@@ -202,8 +219,10 @@ const submit = async () => {
   const { valid } = await form.value.validate()
   if (!valid) return;
 
-  const created = await auth.register(account)
-  if (created) {
+  serverErrors.value = {}
+  const { ok, errors } = await auth.register(account)
+  serverErrors.value = errors
+  if (ok) {
     registeredEmail.value = account.email
     showOtp.value = true
   }

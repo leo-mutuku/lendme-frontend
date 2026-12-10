@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue3-toastify'
 
 import client from '@/services'
-import { apiBaseUrl } from '@/environments'
 import AuthService from '@/modules/auth/AuthService'
 import router from '@/router'
 import { endpoints } from '@/stores/constants'
@@ -15,10 +14,13 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!token.value)
 
-  function setSession(newToken, newUser) {
-    AuthService.login(newToken, newUser)
-    token.value = newToken
-    user.value = newUser
+  /** Saves the tokens and user from an AuthResponse (login or verify-email). */
+  function setSession(data) {
+    const sessionUser = toSessionUser(data.user)
+    AuthService.startSession(data.accessToken, data.refreshToken, sessionUser)
+    token.value = data.accessToken
+    user.value = sessionUser
+    return sessionUser
   }
 
   async function login(credentials, redirect) {
@@ -29,8 +31,7 @@ export const useAuthStore = defineStore('auth', () => {
         password: credentials.password,
       }
       const { data } = await client.post(endpoints.login, payload)
-      const sessionUser = toSessionUser(data.user)
-      setSession(data.accessToken, sessionUser)
+      const sessionUser = setSession(data)
       toast.success(`Welcome back, ${sessionUser.first_name}`)
       await router.push(redirect || { name: 'dashboard' }) // DashboardView picks the borrower/lender/admin screen
       return { ok: true }
@@ -58,10 +59,10 @@ export const useAuthStore = defineStore('auth', () => {
       
       const { data } = await client.post(endpoints.register, payload)
       toast.success(data.message)
-      return true
+      return { ok: true, errors: {} }
     } catch (error) {
       toast.error(errorMessage(error))
-      return false
+      return { ok: false, errors: fieldErrors(error) }
     } finally {
       loading.value = false
     }
@@ -70,7 +71,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function verifyEmail(email, otp) {
     try {
       const { data } = await client.post(endpoints.verifyEmail, { email, otp })
-      setSession(data.accessToken, toSessionUser(data.user))
+      setSession(data)
       toast.success('Email verified. Welcome to LendMe!')
       return true
     } catch (error) {
@@ -95,19 +96,18 @@ export const useAuthStore = defineStore('auth', () => {
     return data
   }
 
-  function loginWithGoogle(role) {
-    const query = role ? `?role=${encodeURIComponent(role)}` : ''
-    window.location.href = `${apiBaseUrl}${endpoints.googleRedirect}${query}`
-  }
-
+  /** Revokes the refresh token on the server, then forgets the session on this device. */
   async function logout() {
     try {
-      await client.post(endpoints.logout)
+      if (AuthService.refreshToken) {
+        await client.post(endpoints.logout, { refreshToken: AuthService.refreshToken })
+      }
     } catch {
+      // still log out locally if the server call fails (e.g. offline)
     }
     token.value = null
     user.value = null
-    AuthService.logout()
+    AuthService.endSession()
   }
 
   return {
@@ -120,7 +120,6 @@ export const useAuthStore = defineStore('auth', () => {
     verifyEmail,
     resendVerification,
     forgotPassword,
-    loginWithGoogle,
     logout,
   }
 })
@@ -145,6 +144,11 @@ export function errorMessage(error) {
   return error?.response?.data?.message || 'Something went wrong. Please try again.'
 }
 
+/**
+ * Backend validation errors (400 VALIDATION_FAILED) as { field: message },
+ * e.g. { idNumber: 'must be a valid Kenyan ID number' }, for :error-messages on inputs.
+ */
 export function fieldErrors(error) {
-  return error?.response?.status === 422 ? { ...error.response.data.errors } : {}
+  const violations = error?.response?.data?.fieldErrors ?? []
+  return Object.fromEntries(violations.map(({ field, message }) => [field, message]))
 }
