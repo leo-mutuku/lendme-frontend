@@ -1,5 +1,8 @@
 <template>
-  <span class="status-chip" :class="[`text-${style[1]}`, `bg-${style[2]}`]">
+  <span
+    class="status-chip"
+    :class="[`text-${style[1]}`, `bg-${style[2]}`]"
+  >
     <span class="status-chip__dot" />
     {{ style[0] }}
   </span>

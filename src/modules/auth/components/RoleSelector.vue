@@ -1,9 +1,22 @@
 <template>
   <div>
-    <p class="auth-label mb-2">I want to</p>
+    <p class="auth-label mb-2">
+      I want to
+    </p>
 
-    <v-item-group v-model="role" mandatory class="role-selector" role="radiogroup" aria-label="Account type">
-      <v-item v-for="option in options" :key="option.value" :value="option.value" v-slot="{ isSelected, toggle }">
+    <v-item-group
+      v-model="role"
+      mandatory
+      class="role-selector"
+      role="radiogroup"
+      aria-label="Account type"
+    >
+      <v-item
+        v-for="option in options"
+        :key="option.value"
+        v-slot="{ isSelected, toggle }"
+        :value="option.value"
+      >
         <button
           type="button"
           role="radio"

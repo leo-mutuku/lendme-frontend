@@ -5,8 +5,15 @@
 
       <section class="auth-layout__content d-flex flex-column flex-grow-1">
         <div class="d-flex d-md-none align-center ga-2 pa-6">
-          <v-avatar color="primary" rounded="lg" size="36">
-            <v-icon icon="mdi-handshake-outline" size="20" />
+          <v-avatar
+            color="primary"
+            rounded="lg"
+            size="36"
+          >
+            <v-icon
+              icon="mdi-handshake-outline"
+              size="20"
+            />
           </v-avatar>
           <span class="text-h6 font-weight-bold text-primary">LendMe</span>
         </div>

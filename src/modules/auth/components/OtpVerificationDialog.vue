@@ -1,14 +1,36 @@
 <template>
-  <v-dialog v-model="open" max-width="460" persistent>
-    <v-card class="pa-6 pa-sm-8" rounded="lg">
+  <v-dialog
+    v-model="open"
+    max-width="460"
+    persistent
+  >
+    <v-card
+      class="pa-6 pa-sm-8"
+      rounded="lg"
+    >
       <div class="d-flex align-start justify-space-between mb-6">
-        <v-avatar color="primary-tint" rounded="lg" size="48">
-          <v-icon icon="mdi-email-check-outline" color="primary" />
+        <v-avatar
+          color="primary-tint"
+          rounded="lg"
+          size="48"
+        >
+          <v-icon
+            icon="mdi-email-check-outline"
+            color="primary"
+          />
         </v-avatar>
-        <v-btn icon="mdi-close" variant="text" size="small" aria-label="Close" @click="open = false" />
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          size="small"
+          aria-label="Close"
+          @click="open = false"
+        />
       </div>
 
-      <h2 class="otp-title mb-2">Verify your email</h2>
+      <h2 class="otp-title mb-2">
+        Verify your email
+      </h2>
       <p class="text-body-2 text-on-surface-muted mb-6">
         We sent a 6-digit code to <strong>{{ email }}</strong>. It expires in 10 minutes.
       </p>
@@ -41,7 +63,12 @@
 
       <p class="text-body-2 text-on-surface-muted mt-6 mb-0">
         Didn’t get it?
-        <button type="button" class="otp-inline-btn" :disabled="cooldown > 0 || resending" @click="resend">
+        <button
+          type="button"
+          class="otp-inline-btn"
+          :disabled="cooldown > 0 || resending"
+          @click="resend"
+        >
           {{ cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code' }}
         </button>
       </p>
