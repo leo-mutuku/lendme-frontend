@@ -54,17 +54,14 @@ const headers = computed(() => [
   { title: '', key: 'actions', sortable: false, align: 'end' },
 ])
 
-const allLoans = ref([])
+const loans = ref([])
 const loading = ref(false)
 const showDetails = ref(false)
 const selectedId = ref(null)
 
-const loans = computed(() => allLoans.value.filter((loan) =>
-  asBorrower.value ? loan.borrower.id === userId : loan.lender.id === userId))
-
 async function load() {
   loading.value = true
-  allLoans.value = (await runAction(() => loansApi.mine())) ?? []
+  loans.value = (await runAction(() => loansApi.mine())) ?? [] // only the loans of the current mode
   loading.value = false
 }
 

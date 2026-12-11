@@ -8,6 +8,11 @@ export const endpoints = {
   forgotPassword: '/auth/forgot-password',
   refresh: '/auth/refresh',
   logout: '/auth/logout',
+  chooseMode: '/auth/mode',
+
+  // My account
+  me: '/users/me',
+  accountType: (type) => `/users/me/account-types/${type.toUpperCase()}`,
 
   // Admin
 }

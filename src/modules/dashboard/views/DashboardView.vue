@@ -8,7 +8,7 @@
 
 <script setup>
 import { defineAsyncComponent } from 'vue'
-import AuthService from '@/modules/auth/AuthService'
+import { useAuthStore } from '@/stores/auth'
 
 // Each role gets its own dashboard; only the one needed is downloaded.
 const dashboards = {
@@ -17,7 +17,7 @@ const dashboards = {
   borrower: defineAsyncComponent(() => import('@/modules/borrower/views/BorrowerDashboard.vue')),
 }
 
-const role = AuthService.user?.role
+const role = useAuthStore().user?.role
 const dashboard = dashboards[role]
 </script>
 

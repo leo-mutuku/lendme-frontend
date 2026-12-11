@@ -7,7 +7,7 @@
     <div class="dashboard-layout__page pa-6 pa-md-8">
       <router-view v-slot="{ Component }">
         <v-fade-transition mode="out-in">
-          <component :is="Component" />
+          <component :is="Component" :key="`${user?.role}:${$route.fullPath}`" />
         </v-fade-transition>
       </router-view>
     </div>
@@ -17,7 +17,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useDisplay } from 'vuetify'
-import AuthService from '@/modules/auth/AuthService'
+import { useAuthStore } from '@/stores/auth'
 import navigation from '@/layouts/navigation'
 import AppSidebar from '@/layouts/components/AppSidebar.vue'
 import AppTopbar from '@/layouts/components/AppTopbar.vue'
@@ -25,8 +25,9 @@ import AppTopbar from '@/layouts/components/AppTopbar.vue'
 const { mdAndUp } = useDisplay()
 const drawer = ref(mdAndUp.value)
 
-const user = AuthService.user
-const menu = computed(() => navigation[user?.role] ?? navigation.borrower)
+const auth = useAuthStore()
+const user = computed(() => auth.user)  // reactive: the menu changes when the user switches workspace
+const menu = computed(() => navigation[user.value?.role] ?? navigation.borrower)
 </script>
 
 <style scoped>

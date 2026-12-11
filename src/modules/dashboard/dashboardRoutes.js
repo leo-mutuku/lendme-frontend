@@ -15,7 +15,7 @@ export default [
 
       // Shared
       { path: 'transactions', name: 'transactions', component: comingSoon, meta: { title: 'Transactions', roles: ['lender', 'borrower'] } },
-      { path: 'profile', name: 'profile', component: comingSoon, meta: { title: 'Profile & settings' } },
+      { path: 'profile', name: 'profile', component: () => import('@/modules/account/views/ProfileView.vue'), meta: { title: 'Profile & settings' } },
       { path: 'help', name: 'help', component: comingSoon, meta: { title: 'Help & support' } },
 
       // Lender

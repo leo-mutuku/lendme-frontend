@@ -35,7 +35,13 @@
         </v-btn>
       </template>
 
-      <v-list density="compact" min-width="200">
+      <v-list density="compact" min-width="220">
+        <template v-if="otherWorkspaces.length">
+          <v-list-subheader>Switch to</v-list-subheader>
+          <v-list-item v-for="w in otherWorkspaces" :key="w" :prepend-icon="WORKSPACES[w].icon"
+                       :title="WORKSPACES[w].title" @click="switchTo(w)" />
+          <v-divider class="my-1" />
+        </template>
         <v-list-item to="/profile" prepend-icon="mdi-account-circle-outline" title="Profile & settings" />
         <v-list-item prepend-icon="mdi-logout" title="Sign out" @click="auth.logout()" />
       </v-list>
@@ -45,7 +51,8 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useAuthStore } from '@/stores/auth'
+import { useRouter } from 'vue-router'
+import { useAuthStore, workspacesOf } from '@/stores/auth'
 import { initials } from '@/utils/format'
 import logoMark from '@/assets/images/lendme-logo-mark.svg'
 
@@ -56,9 +63,20 @@ const props = defineProps({
 defineEmits(['toggle-menu'])
 
 const fullName = computed(() => [props.user?.first_name, props.user?.last_name].filter(Boolean).join(' ') || 'LendMe member')
-const roleLabel = computed(() => ({ admin: 'Administrator', lender: 'Verified lender', borrower: 'Verified borrower' })[props.user?.role] ?? '')
+const WORKSPACES = {
+  borrower: { title: 'Borrower', label: 'Borrowing', icon: 'mdi-hand-coin-outline' },
+  lender: { title: 'Lender', label: 'Lending', icon: 'mdi-bank-outline' },
+  admin: { title: 'Admin console', label: 'Administrator', icon: 'mdi-shield-crown-outline' },
+}
+const roleLabel = computed(() => WORKSPACES[props.user?.role]?.label ?? '')
+const otherWorkspaces = computed(() => workspacesOf(props.user).filter((w) => w !== props.user?.role))
 
 const auth = useAuthStore()
+const router = useRouter()
+
+async function switchTo(workspace) {
+  if (await auth.switchWorkspace(workspace)) router.push({ name: 'dashboard' })
+}
 </script>
 
 <style scoped>

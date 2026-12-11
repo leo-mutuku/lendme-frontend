@@ -19,6 +19,11 @@ class AuthService {
         this.token = localStorage.getItem(AuthService.#KEYS.token);
         this.refreshToken = localStorage.getItem(AuthService.#KEYS.refreshToken);
         this.user = AuthService.#readUser();
+        // A session saved by an older version (no account types) has no mode in its token: start over.
+        if (this.token && !this.user?.accountTypes) {
+            Object.values(AuthService.#KEYS).forEach((key) => localStorage.removeItem(key));
+            this.token = this.refreshToken = this.user = null;
+        }
     }
 
     static #readUser() {

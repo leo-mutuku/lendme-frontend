@@ -13,9 +13,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!token.value)
 
-  /** Saves the tokens and user from an AuthResponse (login or verify-email). */
-  function setSession(data) {
-    const sessionUser = toSessionUser(data.user)
+  /** Saves the tokens and user from an AuthResponse (login, verify-email or choose mode). */
+  function setSession(data, workspace) {
+    const sessionUser = toSessionUser(data.user, workspace)
     AuthService.startSession(data.accessToken, data.refreshToken, sessionUser)
     token.value = data.accessToken
     user.value = sessionUser
@@ -110,6 +110,50 @@ export const useAuthStore = defineStore('auth', () => {
     return data
   }
 
+  /**
+   * Act as a borrower or a lender: the backend swaps the tokens for ones in that mode.
+   * Called after login (when the account is both) and from the topbar switcher.
+   */
+  async function chooseMode(mode) {
+    try {
+      const { data } = await client.post(endpoints.chooseMode, {
+        mode: mode.toUpperCase(),
+        refreshToken: AuthService.refreshToken,
+      })
+      setSession(data, mode)
+      return true
+    } catch (error) {
+      toast.error(errorMessage(error))
+      return false
+    }
+  }
+
+  /** Workspaces are the user's account types, plus 'admin' for admins. Only borrower/lender change the token. */
+  async function switchWorkspace(workspace) {
+    if (workspace !== 'admin') return chooseMode(workspace)
+    saveUser({ ...user.value, role: 'admin' })
+    return true
+  }
+
+  /** Settings: turn borrowing or lending on or off. */
+  async function setAccountType(type, on) {
+    try {
+      const request = on ? client.post(endpoints.accountType(type)) : client.delete(endpoints.accountType(type))
+      const { data } = await request
+      saveUser({ ...toSessionUser(data), role: user.value.role })
+      toast.success(`${on ? 'Turned on' : 'Turned off'} ${type === 'lender' ? 'lending' : 'borrowing'}.`)
+      return true
+    } catch (error) {
+      toast.error(errorMessage(error))
+      return false
+    }
+  }
+
+  function saveUser(sessionUser) {
+    AuthService.setUser(sessionUser)
+    user.value = sessionUser
+  }
+
   /** Revokes the refresh token on the server, then forgets the session on this device. */
   async function logout() {
     try {
@@ -131,6 +175,9 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     login,
     verifyLogin,
+    chooseMode,
+    switchWorkspace,
+    setAccountType,
     register,
     verifyEmail,
     resendVerification,
@@ -140,19 +187,32 @@ export const useAuthStore = defineStore('auth', () => {
 })
 
 /**
- * Turns the backend's UserSummary into the shape the layout and dashboards use:
- * { id, first_name, last_name, email, role: 'admin' | 'lender' | 'borrower' }.
- * ADMIN is a permission (roles), borrower/lender is the account type.
+ * Turns the backend's UserSummary into the shape the layout and pages use:
+ *   accountTypes  what the user may do: ['borrower'], ['lender'] or both
+ *   mode          what the session acts as (from the token); null until chosen
+ *   role          the workspace on screen: the mode, or 'admin'. null = must choose a mode first
+ *
+ * Admins start in the admin workspace and can switch to their account types.
  */
-export function toSessionUser(user) {
+export function toSessionUser(user, workspace) {
   const isAdmin = user?.roles?.includes('ADMIN')
+  const mode = user.mode?.toLowerCase() ?? null
   return {
     id: user.id,
     first_name: user.firstName,
     last_name: user.lastName,
     email: user.email,
-    role: isAdmin ? 'admin' : user.accountType?.toLowerCase(),
+    accountTypes: user.accountTypes.map((type) => type.toLowerCase()),
+    mode,
+    isAdmin,
+    kycVerified: user.kycVerified,
+    role: workspace ?? (isAdmin ? 'admin' : mode),
   }
+}
+
+/** The workspaces a user can switch between, e.g. ['borrower', 'lender', 'admin']. */
+export function workspacesOf(user) {
+  return [...(user?.accountTypes ?? []), ...(user?.isAdmin ? ['admin'] : [])]
 }
 
 export function errorMessage(error) {

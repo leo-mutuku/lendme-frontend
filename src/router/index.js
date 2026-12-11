@@ -24,6 +24,7 @@ const router = createRouter({
  * Runs before every page change.
  * - requiresAuth pages: not logged in → login (and come back afterwards)
  * - guest pages (login, register...): already logged in → dashboard
+ * - logged in with both account types but no mode chosen yet → choose-mode
  * - meta.roles: page is for other roles (e.g. a borrower opening /lender/offers) → dashboard
  */
 router.beforeEach((to) => {
@@ -35,6 +36,9 @@ router.beforeEach((to) => {
   }
   if (to.matched.some((r) => r.meta.guest) && loggedIn) {
     return { name: 'dashboard' }
+  }
+  if (loggedIn && !role && to.name !== 'choose-mode') {
+    return { name: 'choose-mode', query: { redirect: to.fullPath } }
   }
   const allowed = to.meta.roles
   if (allowed && !allowed.includes(role)) {
