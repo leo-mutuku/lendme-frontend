@@ -47,6 +47,7 @@
         density="comfortable"
         color="primary"
         class="mt-2 mb-2"
+        @update:model-value="sent = false"
       />
 
       <v-btn
@@ -55,10 +56,16 @@
         size="large"
         block
         :loading="loading"
+        :disabled="loading || cooldown > 0"
         class="text-none font-weight-bold"
         elevation="0"
       >
-        {{ sent ? 'Resend reset link' : 'Send reset link' }}
+        <template v-if="cooldown > 0">
+          Resend available in {{ cooldown }}s
+        </template>
+        <template v-else>
+          {{ sent ? 'Resend reset link' : 'Send reset link' }}
+        </template>
       </v-btn>
     </v-form>
 
@@ -85,7 +92,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onBeforeUnmount } from 'vue'
 import { useAuthStore, errorMessage as apiErrorMessage } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -95,13 +102,29 @@ const email = ref('')
 const loading = ref(false)
 const sent = ref(false)
 const errorMessage = ref('')
+const cooldown = ref(0)
+let timer = null
 
 const rules = {
   required: (v) => !!v || 'This field is required',
   email: (v) => /^\S+@\S+\.\S+$/.test(v) || 'Enter a valid email address',
 }
 
+function startCooldown(seconds = 60) {
+  cooldown.value = seconds
+  clearInterval(timer)
+  timer = setInterval(() => {
+    if (cooldown.value <= 1) {
+      cooldown.value = 0
+      clearInterval(timer)
+    } else {
+      cooldown.value--
+    }
+  }, 1000)
+}
+
 async function submit() {
+  if (cooldown.value > 0) return
   errorMessage.value = ''
   const { valid } = await form.value.validate()
   if (!valid) return
@@ -110,12 +133,17 @@ async function submit() {
   try {
     await auth.forgotPassword(email.value)
     sent.value = true
+    startCooldown(60)
   } catch (error) {
     errorMessage.value = apiErrorMessage(error)
   } finally {
     loading.value = false
   }
 }
+
+onBeforeUnmount(() => {
+  clearInterval(timer)
+})
 </script>
 
 <style scoped>

@@ -26,7 +26,7 @@ export default [
         path: 'forgot-password',
         name: 'forgot-password',
         component: ForgotPasswordView,
-        meta: { title: 'Reset your password' },
+        meta: { title: 'Forgot password' },
       },
     ],
   },
