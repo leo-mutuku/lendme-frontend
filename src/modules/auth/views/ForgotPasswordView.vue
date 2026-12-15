@@ -126,7 +126,7 @@ function startCooldown(seconds = 60) {
 async function submit() {
   if (cooldown.value > 0) return
   errorMessage.value = ''
-  const { valid } = await form.value.validate()
+  const { valid } = await form.value.validate() 
   if (!valid) return
 
   loading.value = true

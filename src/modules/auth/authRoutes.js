@@ -23,7 +23,7 @@ export default [
         meta: { title: 'Create your account' },
       },
       {
-        path: 'forgot-password',
+        path: 'forgot-password', 
         name: 'forgot-password',
         component: ForgotPasswordView,
         meta: { title: 'Forgot password' },
