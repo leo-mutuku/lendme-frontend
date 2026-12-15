@@ -14,6 +14,8 @@ export default [
     },
     rules: {
       'vue/multi-word-component-names': 'off',
+      // Vuetify data tables use slots like #item.status
+      'vue/valid-v-slot': ['error', { allowModifiers: true }],
     },
   },
   {

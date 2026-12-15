@@ -1,7 +1,15 @@
 <template>
-  <component :is="dashboard" v-if="dashboard" />
+  <component
+    :is="dashboard"
+    v-if="dashboard"
+  />
 
-  <v-alert v-else type="warning" variant="tonal" title="We couldn’t load your dashboard">
+  <v-alert
+    v-else
+    type="warning"
+    variant="tonal"
+    title="We couldn’t load your dashboard"
+  >
     Your account has no role assigned. Please sign out and back in, or contact support.
   </v-alert>
 </template>

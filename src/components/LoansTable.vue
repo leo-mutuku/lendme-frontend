@@ -1,5 +1,9 @@
 <template>
-  <v-card class="loans-table" elevation="0" rounded="lg">
+  <v-card
+    class="loans-table"
+    elevation="0"
+    rounded="lg"
+  >
     <v-data-table
       :headers="headers"
       :items="loans"
@@ -11,17 +15,32 @@
     >
       <template #item.counterparty="{ item }">
         <div class="py-2">
-          <div class="text-body-2 font-weight-bold text-on-surface">{{ item.counterparty }}</div>
-          <div class="text-caption text-on-surface-muted">{{ item.id }} · {{ item.title }}</div>
+          <div class="text-body-2 font-weight-bold text-on-surface">
+            {{ item.counterparty }}
+          </div>
+          <div class="text-caption text-on-surface-muted">
+            {{ item.id }} · {{ item.title }}
+          </div>
         </div>
       </template>
-      <template #item.principal="{ value }">{{ formatNumber(value) }}</template>
-      <template #item.to_repay="{ value }">{{ formatNumber(value) }}</template>
+      <template #item.principal="{ value }">
+        {{ formatNumber(value) }}
+      </template>
+      <template #item.to_repay="{ value }">
+        {{ formatNumber(value) }}
+      </template>
       <template #item.next_payment_date="{ item }">
-        <template v-if="item.status === 'repaid'">Fully repaid</template>
+        <template v-if="item.status === 'repaid'">
+          Fully repaid
+        </template>
         <template v-else>
-          <div class="text-body-2">{{ formatDate(item.next_payment_date) }}</div>
-          <div class="text-caption" :class="item.status === 'overdue' ? 'text-warning' : 'text-on-surface-muted'">
+          <div class="text-body-2">
+            {{ formatDate(item.next_payment_date) }}
+          </div>
+          <div
+            class="text-caption"
+            :class="item.status === 'overdue' ? 'text-warning' : 'text-on-surface-muted'"
+          >
             {{ formatKES(item.next_payment_amount) }}{{ item.status === 'overdue' ? ' overdue' : '' }}
           </div>
         </template>
@@ -30,7 +49,14 @@
         <StatusChip :status="value" />
       </template>
       <template #item.action="{ item }">
-        <v-btn variant="text" size="small" color="primary" class="text-none font-weight-bold" append-icon="mdi-arrow-right" @click="$emit('action', item)">
+        <v-btn
+          variant="text"
+          size="small"
+          color="primary"
+          class="text-none font-weight-bold"
+          append-icon="mdi-arrow-right"
+          @click="$emit('action', item)"
+        >
           {{ item.status === 'repaid' ? 'View' : actionLabel }}
         </v-btn>
       </template>

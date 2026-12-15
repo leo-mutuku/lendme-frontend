@@ -3,12 +3,17 @@
   <aside class="brand-panel bg-primary flex-column justify-space-between pa-10">
     <div>
       <div class="d-flex align-center ga-3 mb-12">
-        <img :src="logoMark" alt="" width="40" height="40" />
+        <img
+          :src="logoMark"
+          alt=""
+          width="40"
+          height="40"
+        >
         <span class="text-h6 font-weight-bold">LendMe</span>
       </div>
 
       <h1 class="brand-panel__headline mb-4">
-        A little support.<br />
+        A little support.<br>
         A lot of possibility.
       </h1>
       <p class="text-body-1 mb-10 brand-panel__muted">
@@ -25,8 +30,16 @@
       />
 
       <ul class="brand-panel__list">
-        <li v-for="point in trustPoints" :key="point" class="d-flex align-center ga-3 mb-3">
-          <v-icon icon="mdi-shield-check-outline" color="secondary" size="20" />
+        <li
+          v-for="point in trustPoints"
+          :key="point"
+          class="d-flex align-center ga-3 mb-3"
+        >
+          <v-icon
+            icon="mdi-shield-check-outline"
+            color="secondary"
+            size="20"
+          />
           <span class="text-body-2 brand-panel__muted">{{ point }}</span>
         </li>
       </ul>

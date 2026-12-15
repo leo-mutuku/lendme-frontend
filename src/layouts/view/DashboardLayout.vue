@@ -1,7 +1,15 @@
 <template>
-  <AppTopbar :user="user" :workspace="menu.workspace" @toggle-menu="drawer = !drawer" />
+  <AppTopbar
+    :user="user"
+    :workspace="menu.workspace"
+    @toggle-menu="drawer = !drawer"
+  />
 
-  <AppSidebar v-model="drawer" :menu="menu" :permanent="mdAndUp" />
+  <AppSidebar
+    v-model="drawer"
+    :menu="menu"
+    :permanent="mdAndUp"
+  />
 
   <v-main class="bg-background">
     <div class="dashboard-layout__page pa-6 pa-md-8">
