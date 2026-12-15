@@ -31,6 +31,11 @@ const styles = {
   pending: ['Pending', 'warning', 'warning-soft'],
   under_review: ['Under review', 'warning', 'warning-soft'],
   failed: ['Failed', 'error', 'warning-soft'],
+  // members (admin)
+  kyc_pending: ['Waiting for KYC', 'warning', 'warning-soft'],
+  verified: ['Verified', 'success', 'success-soft'],
+  email_not_verified: ['Email not confirmed', 'on-surface-muted', 'border-subtle'],
+  disabled: ['Disabled', 'error', 'warning-soft'],
 }
 
 const style = computed(() => styles[props.status.toLowerCase()] ?? [props.status, 'on-surface-muted', 'border-subtle'])

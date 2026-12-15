@@ -35,6 +35,11 @@ export const useAuthStore = defineStore('auth', () => {
         password: credentials.password,
       }
       const { data } = await client.post(endpoints.login, payload)
+      if (data.otpRequired === false) {          // demo account exempt from the code: already signed in
+        const sessionUser = setSession(data.session)
+        toast.success(`Welcome back, ${sessionUser.first_name}`)
+        return { ok: true, signedIn: true }
+      }
       toast.info(data.message)
       return { ok: true, sentTo: data.sentTo }
     } catch (error) {

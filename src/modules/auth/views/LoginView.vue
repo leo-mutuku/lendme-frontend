@@ -113,7 +113,9 @@ async function submit() {
   if (!valid) return
 
   const result = await auth.login(credentials)
-  if (result.ok) {
+  if (result.signedIn) {
+    onVerified()
+  } else if (result.ok) {
     openOtp(new LoginOtpFlow(auth, credentials, result.sentTo))
   } else if (result.code === 'EMAIL_NOT_VERIFIED' && credentials.login.includes('@')) {
     await auth.resendVerification(credentials.login)

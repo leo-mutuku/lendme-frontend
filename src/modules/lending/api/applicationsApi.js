@@ -28,8 +28,11 @@ export default {
     return (await client.post(`/applications/${id}/review`)).data
   },
 
-  async approve(id) {
-    return (await client.post(`/applications/${id}/approve`)).data
+  /** receipt: { method, reference } of the money the lender sent. */
+  async approve(id, receipt) {
+    return (await client.post(`/applications/${id}/approve`, {
+      paymentMethod: receipt.method, paymentReference: receipt.reference.trim(),
+    })).data
   },
 
   async reject(id, reason) {
