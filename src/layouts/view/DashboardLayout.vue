@@ -40,6 +40,7 @@ const menu = computed(() => navigation[user.value?.role] ?? navigation.borrower)
 
 <style scoped>
 .dashboard-layout__page {
-  max-width: 1280px;
+  max-width: 1600px;
+  margin-inline: auto;
 }
 </style>

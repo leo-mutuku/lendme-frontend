@@ -131,7 +131,7 @@
               class="mb-4"
             />
             <div class="text-caption text-on-surface-muted">
-              Your support is helping {{ data?.progress.members_helped }} members take their next step.
+              Your support is helping {{ data?.progress.members_helped }} member{{ data?.progress.members_helped === 1 ? '' : 's' }} take their next step.
             </div>
           </template>
         </v-card>
@@ -157,7 +157,7 @@
             </div>
             <div class="d-flex justify-space-between mb-3">
               <span class="text-body-2 text-on-surface-muted">Awaiting review</span>
-              <span class="text-body-2 font-weight-bold text-primary">{{ data?.review_queue.awaiting }} requests</span>
+              <span class="text-body-2 font-weight-bold text-primary">{{ data?.review_queue.awaiting }} request{{ data?.review_queue.awaiting === 1 ? '' : 's' }}</span>
             </div>
             <div class="d-flex justify-space-between mb-5">
               <span class="text-body-2 text-on-surface-muted">Ready for a decision</span>

@@ -88,7 +88,6 @@ const headers = computed(() => [
   { title: `${props.counterpartyLabel} / Loan`, key: 'counterparty', sortable: false },
   { title: props.principalLabel, key: 'principal' },
   { title: 'To repay (KES)', key: 'to_repay' },
-  { title: 'Interest', key: 'interest', sortable: false },
   { title: 'Next payment', key: 'next_payment_date' },
   { title: 'Status', key: 'status', sortable: false },
   { title: 'Action', key: 'action', sortable: false, align: 'end' },
